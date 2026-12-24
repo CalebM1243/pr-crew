@@ -1,0 +1,8 @@
+{
+  "name": "pr-crew",
+  "description": "The PR Crew plugin",
+  "owner": { "name": "PR Crew contributors" },
+  "plugins": [
+    { "name": "pr-crew", "source": "./", "description": "Scoped issues, builders, an independent reviewer, and a merge check that is code." }
+  ]
+}

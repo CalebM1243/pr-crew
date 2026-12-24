@@ -1,0 +1,9 @@
+status: ready	Defined, with evidence; nothing blocks it
+status: in-progress	Claimed by a builder
+status: blocked	Waits on something named in the issue
+status: idea	No evidence yet; not built until it has some
+priority: P0	Broken, unsafe or losing data now
+priority: P1	Needed for the next release
+priority: P2	Worth doing, after P1
+priority: P3	Small, or can wait
+needs-owner	A step only the owner can take: accounts, money, publishing, a product choice

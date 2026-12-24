@@ -1,0 +1,30 @@
+name: Crew item
+description: One piece of work a builder can finish without asking anything
+labels: ["status: idea"]
+body:
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What is wrong or missing, with evidence. Without evidence it stays an idea.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: A checklist. Each line is a test or a number, with the bar written down now.
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: textarea
+    id: leave
+    attributes:
+      label: Leave alone
+      description: What is near this and out of scope.
+  - type: textarea
+    id: waits
+    attributes:
+      label: Waits on
+      description: Other issues, by number.
+      value: Nothing.

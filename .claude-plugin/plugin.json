@@ -1,0 +1,9 @@
+{
+  "name": "pr-crew",
+  "displayName": "PR Crew",
+  "version": "0.1.0",
+  "description": "Run several agents on one repository: scoped issues, builders, an independent reviewer, and a merge check that is code, not a promise.",
+  "author": { "name": "PR Crew contributors" },
+  "license": "MIT",
+  "keywords": ["agents", "code-review", "merge", "github", "workflow"]
+}
