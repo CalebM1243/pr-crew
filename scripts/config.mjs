@@ -1,6 +1,7 @@
 // Finds and reads .pr-crew.json. The kit does nothing in a repository without one.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const FILE = ".pr-crew.json";
 
@@ -33,4 +34,11 @@ export function loadConfig(start) {
   }
   if (!Array.isArray(config.requiredChecks)) throw new Error(`${FILE}: "requiredChecks" must be a list`);
   return config;
+}
+
+// Was this module started as a command, not imported? Links are resolved on both sides: Node
+// resolves them in import.meta.url but not in argv, and a plugin folder can be a link.
+export function isCommand(moduleUrl) {
+  if (!process.argv[1] || !existsSync(process.argv[1])) return false;
+  return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(moduleUrl));
 }

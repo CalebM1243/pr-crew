@@ -1,8 +1,7 @@
 // PreToolUse hook: stops merges that skip the check, and pushes that skip review.
 // It catches mistakes. It is not a security boundary: use branch protection for that.
 import { execFileSync } from "node:child_process";
-import { pathToFileURL } from "node:url";
-import { loadConfig } from "./config.mjs";
+import { isCommand, loadConfig } from "./config.mjs";
 
 const USE_GATE = "Merges go through the merge check. Use the pr-crew:merge skill.";
 
@@ -90,6 +89,6 @@ async function main() {
   }));
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isCommand(import.meta.url)) {
   main().catch((error) => { console.error(`pr-crew guard: ${error.message}`); process.exit(2); });
 }

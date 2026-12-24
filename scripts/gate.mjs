@@ -1,8 +1,7 @@
 // The merge check. `check <pr>` reports; `merge <pr>` also merges when the config allows it.
 // Every fact is read from GitHub at the moment of asking. Anything unknown counts as "no".
 import { execFileSync } from "node:child_process";
-import { pathToFileURL } from "node:url";
-import { loadConfig, FILE } from "./config.mjs";
+import { FILE, isCommand, loadConfig } from "./config.mjs";
 
 const TRUSTED = ["OWNER", "MEMBER", "COLLABORATOR"];
 const MARK = /^pr-crew: (reviewed|changes-needed) ([0-9a-f]{40}(?:[0-9a-f]{24})?)\s*$/gm;
@@ -138,7 +137,7 @@ function main() {
   return 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isCommand(import.meta.url)) {
   try { process.exitCode = main(); } catch (error) {
     console.error(`Could not check the pull request, so nothing was merged: ${error.stderr || error.message}`);
     process.exitCode = 1;
