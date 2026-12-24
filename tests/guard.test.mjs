@@ -4,6 +4,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { DEFAULTS } from "../scripts/config.mjs";
 import { problem } from "../scripts/guard.mjs";
 
@@ -49,7 +50,7 @@ test("a bare push is blocked while on the base branch", () => {
   assert.ok(on("main")("git push origin HEAD"));
 });
 
-const run = (cwd, input) => spawnSync("node", [new URL("../scripts/guard.mjs", import.meta.url).pathname], { input: JSON.stringify({ cwd, ...input }), encoding: "utf8" });
+const run = (cwd, input) => spawnSync("node", [fileURLToPath(new URL("../scripts/guard.mjs", import.meta.url))], { input: JSON.stringify({ cwd, ...input }), encoding: "utf8" });
 const merge = { tool_name: "Bash", tool_input: { command: "gh pr merge 1" } };
 
 test("the hook stays out of repositories without a config", () => {

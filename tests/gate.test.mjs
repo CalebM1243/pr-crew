@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { DEFAULTS } from "../scripts/config.mjs";
 import { problems, verdict } from "../scripts/gate.mjs";
 
@@ -74,16 +75,20 @@ test("the newest verdict wins, whatever the order", () => {
   assert.equal(verdict([later, note(`pr-crew: changes-needed ${SHA}`)], SHA), "reviewed");
 });
 
-// The whole command against a stand-in `gh`.
+// The whole command against a stand-in `gh`. It is Node under another name, because Windows only
+// starts real programs this way. So `gh api ...` runs the file called "api" in the current folder.
+const bin = mkdtempSync(join(tmpdir(), "crew-bin-"));
+if (process.platform === "win32") copyFileSync(process.execPath, join(bin, "gh.exe"));
+else symlinkSync(process.execPath, join(bin, "gh"));
+
 function gate(action, settings, change = () => {}) {
   const dir = mkdtempSync(join(tmpdir(), "crew-"));
   const facts = good();
   change(facts);
   writeFileSync(join(dir, ".pr-crew.json"), JSON.stringify({ requiredChecks: ["tests"], ...settings }));
   writeFileSync(join(dir, "facts.json"), JSON.stringify(facts));
-  writeFileSync(join(dir, "gh"), `#!/usr/bin/env node
-const f = JSON.parse(require("fs").readFileSync(${JSON.stringify(join(dir, "facts.json"))}));
-const a = process.argv.slice(3), p = a.find((x) => /^repos|^graphql/.test(x));
+  writeFileSync(join(dir, "api"), `const f = JSON.parse(require("fs").readFileSync(${JSON.stringify(join(dir, "facts.json"))}));
+const a = process.argv.slice(2), p = a.find((x) => /^repos|^graphql/.test(x));
 const out = (x) => console.log(JSON.stringify(x));
 if (a.includes("PUT")) { require("fs").writeFileSync(${JSON.stringify(join(dir, "merged"))}, a.join(" ")); out({ merged: true }); }
 else if (p === "graphql") out({ data: { repository: { pullRequest: { reviewThreads: { nodes: Array(f.openThreads).fill({ isResolved: false }), pageInfo: { hasNextPage: false } } } } } });
@@ -95,9 +100,8 @@ else if (p.includes("/comments")) out(f.notes);
 else if (/pulls\\/12$/.test(p)) out({ ...f.pr, html_url: "https://example.test/12" });
 else { console.error("unexpected " + p); process.exit(1); }
 `);
-  chmodSync(join(dir, "gh"), 0o755);
-  const result = spawnSync("node", [new URL("../scripts/gate.mjs", import.meta.url).pathname, action, "12"], {
-    cwd: dir, encoding: "utf8", env: { ...process.env, PATH: dir + delimiter + process.env.PATH },
+  const result = spawnSync("node", [fileURLToPath(new URL("../scripts/gate.mjs", import.meta.url)), action, "12"], {
+    cwd: dir, encoding: "utf8", env: { ...process.env, PATH: bin + delimiter + process.env.PATH },
   });
   const merged = join(dir, "merged");
   return { ...result, merged: existsSync(merged) ? readFileSync(merged, "utf8") : null };
